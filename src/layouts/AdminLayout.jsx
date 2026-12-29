@@ -83,6 +83,28 @@ function resolveActiveNavItem(pathname) {
   return "dashboard";
 }
 
+function resolvePageMeta(pathname, activeItem) {
+  if (pathname === "/admin/test-series/new") {
+    return {
+      title: "Create Test Series",
+      subtitle: "Add a new test series under an exam category",
+    };
+  }
+  if (/^\/admin\/test-series\/[^/]+\/edit\/?$/.test(pathname)) {
+    return {
+      title: "Edit Test Series",
+      subtitle: "Update test series details, pricing, image, or question PDF",
+    };
+  }
+  if (/^\/admin\/test-series\/[^/]+\/?$/.test(pathname)) {
+    return {
+      title: "Test Series Details",
+      subtitle: "View complete test series information and attached question PDF",
+    };
+  }
+  return PAGE_META_BY_NAV[activeItem] ?? PAGE_META_BY_NAV.dashboard;
+}
+
 function AdminLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -90,7 +112,7 @@ function AdminLayout() {
   const navigate = useNavigate();
 
   const activeItem = resolveActiveNavItem(location.pathname);
-  const pageMeta = PAGE_META_BY_NAV[activeItem] ?? PAGE_META_BY_NAV.dashboard;
+  const pageMeta = resolvePageMeta(location.pathname, activeItem);
 
   const handleSelectItem = (itemId) => {
     const targetRoute = ADMIN_ROUTE_BY_NAV[itemId];

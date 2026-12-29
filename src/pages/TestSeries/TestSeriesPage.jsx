@@ -11,26 +11,24 @@ import {
   RefreshCw,
   Search,
 } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { getExamCategories } from "../../services/examCategoryService";
 import {
-  createTestSeries,
   deleteTestSeries,
   getAllTestSeries,
-  getTestSeriesById,
   openTestSeriesQuestionPdf,
-  updateTestSeries,
   updateTestSeriesStatus,
 } from "../../services/testSeriesService";
-import { TestSeriesDetailModal } from "./components/TestSeriesDetailModal";
-import { TestSeriesFormModal } from "./components/TestSeriesFormModal";
 import { TestSeriesTable } from "./components/TestSeriesTable";
 
 function TestSeriesPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [items, setItems] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState(location.state?.toast || "");
 
   // Query / Filters matching testSeriesQuerySchema
   const [page, setPage] = useState(1);
@@ -45,18 +43,19 @@ function TestSeriesPage() {
   const [filterOpen, setFilterOpen] = useState(false);
   const filterRef = useRef(null);
 
-  // Modals
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState(null);
-  const [submitting, setSubmitting] = useState(false);
+  // Row action states
   const [togglingId, setTogglingId] = useState(null);
-
-  const [detailOpen, setDetailOpen] = useState(false);
-  const [detailLoading, setDetailLoading] = useState(false);
-  const [detailItem, setDetailItem] = useState(null);
 
   const [deletingItem, setDeletingItem] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    if (location.state?.toast) {
+      const timer = window.setTimeout(() => setToast(""), 3500);
+      navigate(location.pathname, { replace: true, state: null });
+      return () => window.clearTimeout(timer);
+    }
+  }, [location.state?.toast, location.pathname, navigate]);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -141,28 +140,17 @@ function TestSeriesPage() {
   }, [loadTestSeries]);
 
   const handleOpenCreate = () => {
-    setEditingItem(null);
-    setIsFormOpen(true);
+    navigate("/admin/test-series/new");
   };
 
   const handleOpenEdit = (item) => {
-    setEditingItem(item);
-    setIsFormOpen(true);
+    const id = item._id || item.id;
+    navigate(`/admin/test-series/${id}/edit`, { state: { item } });
   };
 
-  const handleViewDetails = async (item) => {
+  const handleViewDetails = (item) => {
     const id = item._id || item.id;
-    setDetailItem(item);
-    setDetailOpen(true);
-    setDetailLoading(true);
-    try {
-      const fresh = await getTestSeriesById(id);
-      setDetailItem(fresh);
-    } catch {
-      // Fallback to row item
-    } finally {
-      setDetailLoading(false);
-    }
+    navigate(`/admin/test-series/${id}`, { state: { item } });
   };
 
   const handleOpenPdf = async (item) => {
@@ -171,33 +159,6 @@ function TestSeriesPage() {
       await openTestSeriesQuestionPdf(id);
     } catch (err) {
       setError(err.message || "Could not open Question PDF");
-    }
-  };
-
-  const handleFormSubmit = async (payload) => {
-    setSubmitting(true);
-    setError("");
-    try {
-      if (editingItem) {
-        const id = editingItem._id || editingItem.id;
-        const updated = await updateTestSeries(id, payload);
-        setItems((prev) =>
-          prev.map((row) =>
-            (row._id || row.id) === id ? { ...row, ...updated } : row
-          )
-        );
-        showToast("Test series updated successfully");
-      } else {
-        await createTestSeries(payload);
-        showToast("Test series created successfully");
-        await loadTestSeries();
-      }
-      setIsFormOpen(false);
-      setEditingItem(null);
-    } catch (err) {
-      setError(err.message || "Failed to save test series");
-    } finally {
-      setSubmitting(false);
     }
   };
 
@@ -483,28 +444,6 @@ function TestSeriesPage() {
           </div>
         </>
       )}
-
-      {/* Create / Edit Modal */}
-      <TestSeriesFormModal
-        isOpen={isFormOpen}
-        initialItem={editingItem}
-        categories={categories}
-        submitting={submitting}
-        onClose={() => {
-          setIsFormOpen(false);
-          setEditingItem(null);
-        }}
-        onSubmit={handleFormSubmit}
-      />
-
-      {/* Detail Modal */}
-      <TestSeriesDetailModal
-        isOpen={detailOpen}
-        loading={detailLoading}
-        item={detailItem}
-        onClose={() => setDetailOpen(false)}
-        onOpenPdf={handleOpenPdf}
-      />
 
       {/* Delete Confirmation Modal */}
       {deletingItem ? (

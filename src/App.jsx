@@ -16,6 +16,8 @@ import { ReportsAnalyticsPage } from "./pages/ReportsAnalytics/ReportsAnalyticsP
 import { SettingsPage } from "./pages/Settings/SettingsPage";
 import { StudentsPage } from "./pages/Students/StudentsPage";
 import { StudyMaterialPage } from "./pages/StudyMaterial/StudyMaterialPage";
+import { TestSeriesDetailPage } from "./pages/TestSeries/TestSeriesDetailPage";
+import { TestSeriesFormPage } from "./pages/TestSeries/TestSeriesFormPage";
 import { TestSeriesPage } from "./pages/TestSeries/TestSeriesPage";
 import { TestsPage } from "./pages/Tests/TestsPage";
 
@@ -36,6 +38,9 @@ function App() {
               <Route path="exam-categories" element={<ExamCategoriesPage />} />
               <Route path="courses" element={<CoursesPage />} />
               <Route path="test-series" element={<TestSeriesPage />} />
+              <Route path="test-series/new" element={<TestSeriesFormPage />} />
+              <Route path="test-series/:id" element={<TestSeriesDetailPage />} />
+              <Route path="test-series/:id/edit" element={<TestSeriesFormPage />} />
               <Route path="tests" element={<TestsPage />} />
               <Route path="question-bank" element={<QuestionBankPage />} />
               <Route path="study-material" element={<StudyMaterialPage />} />
